@@ -737,6 +737,16 @@ bool try_start_ride() {
 bool game_took_over() {
     openrac_pose pose{};
     if (!mod().hero_pose(pose)) return true;
+    // A scene or a load: the game moves him now.
+    if (mod().play_status().phase != OPENRAC_PLAY_PLAYING) {
+        trace("game phase " + std::to_string(mod().play_status().phase) + ": off the board");
+        return true;
+    }
+    // No health left (a hit from outside the board, a mod): the game's own death takes over.
+    if (pose.health <= 0) {
+        trace("no health: off the board");
+        return true;
+    }
     if (pose.state != interaction().hero_state) {
         trace("hero state " + std::to_string(pose.state) + " from the game: off the board");
         return true;
