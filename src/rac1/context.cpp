@@ -76,6 +76,8 @@ openrac::gaddr hero_states(uint32_t offset) {
     return mod().relocate(ctx().pal ? 0x0013F450u : 0x0013F350u) + 0x2084u + offset;
 }
 
+openrac::gaddr gc_hero(uint32_t offset) { return mod().relocate(ctx().pal ? 0x00189EA0u : 0x00189E20u) + offset; }
+
 int32_t wrench_item() { return ctx().rac2 ? 10 : 8; }
 
 const char* board_mesh() { return ctx().rac2 ? "assets/board-rac2.glb" : "assets/board.glb"; }
