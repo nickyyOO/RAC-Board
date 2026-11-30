@@ -56,8 +56,8 @@ int main() {
     CHECK(b.trick_count == 17);
     b.trick_list[0] = static_cast<BoardTricks>(0x3f800000u); // reads as 1.0f
     flush_trick_list(t);
-    // trick-points-array keeps the earlier points (nothing clears it): 200 (the rail over entry 0),
-    // 1000, 1000, 400, then 0s, and entry 16 is trick-list[0]'s bits.
-    CHECK(io.flushed == 2601.0f);
+    // trick-points-array was cleared by the last flush (RAC-Board), so only entry 16 counts:
+    // trick-list[0]'s bits.
+    CHECK(io.flushed == 1.0f);
     TEST_MAIN_END();
 }

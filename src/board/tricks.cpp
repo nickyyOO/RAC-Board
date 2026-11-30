@@ -35,6 +35,12 @@ float trick_points_raw(const BoardInfo& b, int i) {
 
 } // namespace
 
+// RAC-Board: a list given out or dropped leaves no points behind. Jak II never clears them, so a
+// jump (no points) gave the last combo's points again, and the next trick doubled them each time.
+void clear_trick_points(BoardInfo& b) {
+    for (float& p : b.trick_points_array) p = 0.0f;
+}
+
 // ---- board-trick-tracker (PC port) ----
 void reset_combo(Target& self) {
     BoardTrickTracker& t = runtime(self).trick_tracker;
@@ -123,11 +129,13 @@ void flush_trick_list(Target& self) {
         end_combo(self); // PC port
     }
     b.trick_count = 0;
+    clear_trick_points(b);
 }
 
 // RAC-Board's own: the list dropped without its points (a manual's bail).
 void drop_trick_list(Target& self) {
     self.board->trick_count = 0;
+    clear_trick_points(*self.board);
     runtime(self).trick_tracker.combo_in_progress = false;
     if (self.effects) {
         self.effects->combo_bail();

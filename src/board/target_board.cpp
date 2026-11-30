@@ -280,6 +280,7 @@ void target_board_init(Target& self) {
     b.unknown_float01 = 0.0f;
     reset_combo(self); // PC port: the trick display starts over
     b.trick_count = 0;
+    clear_trick_points(b);
     for (int i = 15; i >= 0; i--) {
         b.trick_list[0] = BoardTricks::none; // (GOAL clears entry 0 sixteen times)
     }
