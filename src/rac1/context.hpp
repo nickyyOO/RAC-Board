@@ -67,6 +67,8 @@ void trace(const std::string& line);
 // wrench request (+0x22) and the item request (+0x34). The block is at +0x2084 of Ratchet &
 // Clank's hero record and at +0x2294 of Going Commando's.
 openrac::gaddr hero_states(uint32_t offset);
+// A field of Going Commando's hero record (D_00189E20, PAL D_00189EA0) at `offset`.
+openrac::gaddr gc_hero(uint32_t offset);
 // The item id of the wrench.
 int32_t wrench_item();
 // The board's model: orange in Ratchet & Clank, blue in Going Commando (tools/make_board.py).

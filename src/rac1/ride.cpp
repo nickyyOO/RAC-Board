@@ -20,6 +20,7 @@
 #include "rac1/context.hpp"
 #include "rac1/convert.hpp"
 #include "rac1/fx/effects.hpp"
+#include "rac1/gc_hero.hpp"
 #include "rac1/interaction.hpp"
 #include "rac1/manual.hpp"
 #include "rac1/pad.hpp"
@@ -142,6 +143,18 @@ uint64_t hero_focus(int s) {
     }
 }
 
+// Going Commando's hero, as gc_hero.hpp reads him.
+gc::Hero read_gc_hero(const openrac_pose& pose) {
+    const openrac::Memory mem = mod().memory();
+    gc::Hero h;
+    h.state = mem.read<int32_t>(gc_hero(gc::field::state));
+    h.mode = mem.read<int32_t>(gc_hero(gc::field::mode));
+    h.vehicle = mem.read<uint8_t>(gc_hero(gc::field::vehicle));
+    h.down_z = mem.read<float>(gc_hero(gc::field::down_vector + 8));
+    h.in_air = (pose.flags & OPENRAC_POSE_AIRBORNE) != 0;
+    return h;
+}
+
 // The camera's rotation for read-pad: forward from the game's camera to the hero, flat.
 jak::Mat camera_matrix(const float hero[3], float hero_yaw) {
     float fx = std::cos(hero_yaw), fy = std::sin(hero_yaw);
@@ -165,6 +178,8 @@ jak::Mat camera_matrix(const float hero[3], float hero_yaw) {
 }
 
 float board_spin();
+void hold_plain_state(bool in_air);
+void keep_aim_and_history(bool on_ground);
 
 // An angle wrapped to (-pi, pi].
 float wrap_pi(float a) {
@@ -391,6 +406,12 @@ void show_ratchet(openrac_pose& pose, float yaw, bool last) {
     mod().hero_set_pose(pose);
     // On the ground the game makes a jump, flip or fall he got on in idle (its camera has a mode
     // for each): the state the ride now hands back, standing.
+    // Going Commando: standing while the board is on the ground, falling in the air, so getting
+    // off goes on from one of them.
+    if (ctx().rac2) {
+        hold_plain_state((pose.flags & OPENRAC_POSE_IN_AIR) != 0);
+        keep_aim_and_history((pose.flags & OPENRAC_POSE_ON_GROUND) != 0);
+    }
     openrac_pose now{};
     if (mod().hero_pose(now) && now.state != interaction().hero_state) {
         interaction().hero_state = now.state;
@@ -539,7 +560,8 @@ bool ride_level_changed() { return riding() && mod().play_status().loads != g_ri
 
 void note_on_foot() {
     openrac_pose pose{};
-    if (mod().hero_pose(pose) && hero_on_ground(pose.state)) g_ground_time = ctx().clock;
+    if (!mod().hero_pose(pose)) return;
+    if (ctx().rac2 ? gc::on_foot(read_gc_hero(pose)) : hero_on_ground(pose.state)) g_ground_time = ctx().clock;
 }
 
 namespace {
@@ -555,6 +577,67 @@ bool end_attack() {
     mem.write<int32_t>(hero_states(4), 0);
     mem.write<int32_t>(hero_states(8), 0);
     return true;
+}
+
+// Going Commando: holds him in the plain state for where the board is (gc::plain_state), as his
+// state entry (func_L03_002C6F08) changes a state: the old one kept as the last, its timer from 0.
+// A glide under way ends as the entry ends one: the pack's flags off and its fold asked for.
+void hold_plain_state(bool in_air) {
+    const openrac::Memory mem = mod().memory();
+    const gc::Plain p = gc::plain_state(in_air);
+    const int32_t old = mem.read<int32_t>(gc_hero(gc::field::state));
+    if (old != p.state) {
+        trace("hero state " + std::to_string(old) + " held as " + std::to_string(p.state));
+        mem.write<int32_t>(gc_hero(gc::field::last_state), old);
+        mem.write<int32_t>(gc_hero(gc::field::last_mode), mem.read<int32_t>(gc_hero(gc::field::mode)));
+        mem.write<int32_t>(gc_hero(gc::field::state), p.state);
+        mem.write<int32_t>(gc_hero(gc::field::step), 0);
+        mem.write<int32_t>(gc_hero(gc::field::mode), p.mode);
+        mem.write<int32_t>(gc_hero(gc::field::state_timer), 0);
+    }
+    if (mem.read<uint8_t>(gc_hero(gc::field::gliding)) != 0) {
+        trace("glide ended");
+        mem.write<uint8_t>(gc_hero(gc::field::gliding), 0);
+        mem.write<uint8_t>(gc_hero(gc::field::pack_spin), 0);
+        mem.write<uint16_t>(gc_hero(gc::field::hover), 0);
+        mem.write<uint32_t>(gc_hero(gc::field::glide_over), 1);
+    }
+    interaction().hero_state = p.state;
+    g_ride.start_seq = p.seq;
+    g_ride.start_speed = 1.0f;
+}
+
+// Going Commando: his update's history step does not run while the board moves him, and the
+// enemies aim at what it leaves (his body and aim points, his last places): they shot at where he
+// got on. Kept up each frame from where the board put him.
+void keep_aim_and_history(bool on_ground) {
+    using namespace gc::field;
+    const openrac::Memory mem = mod().memory();
+    float pos[3], up[3];
+    for (int k = 0; k < 3; ++k) {
+        pos[k] = mem.read<float>(gc_hero(position + 4 * k));
+        up[k] = -mem.read<float>(gc_hero(down_vector + 4 * k));
+    }
+    const gc::Aim a = gc::aim_points(pos, up, on_ground);
+    for (int k = 0; k < 3; ++k) {
+        mem.write<float>(gc_hero(body_point + 4 * k), a.body[k]);
+        mem.write<float>(gc_hero(aim_point + 4 * k), a.aim[k]);
+        if (on_ground) mem.write<float>(gc_hero(ground_point + 4 * k), pos[k]);
+    }
+    const gc::Ring h = gc::ring_step(mem.read<int32_t>(gc_hero(heading_index)),
+                                       mem.read<int32_t>(gc_hero(heading_count)));
+    const int32_t hi = (h.index + 31) % 32; // the slot written now
+    mem.write<float>(gc_hero(heading_history + 4 * hi), mem.read<float>(gc_hero(heading)));
+    mem.write<int32_t>(gc_hero(heading_index), h.index);
+    mem.write<int32_t>(gc_hero(heading_count), h.count);
+    const gc::Ring p = gc::ring_step(mem.read<int32_t>(gc_hero(place_index)),
+                                       mem.read<int32_t>(gc_hero(place_count)));
+    const int32_t pi = (p.index + 31) % 32;
+    for (int k = 0; k < 4; ++k) {
+        mem.write<float>(gc_hero(place_history + 16 * pi + 4 * k), mem.read<float>(gc_hero(position + 4 * k)));
+    }
+    mem.write<int32_t>(gc_hero(place_index), p.index);
+    mem.write<int32_t>(gc_hero(place_count), p.count);
 }
 
 } // namespace
@@ -582,7 +665,12 @@ bool try_start_ride() {
     jak::attach(*t, *rt, io);
 
     // want-to-board?, with what Ratchet is doing as Jak's focus and the board-info kept between rides.
-    t->focus_status |= hero_focus(pose.state);
+    // Going Commando's states are its own: only the free moves on foot get on.
+    if (ctx().rac2) {
+        if (!gc::can_mount(read_gc_hero(pose))) t->focus_status |= jak::focus::grabbed;
+    } else {
+        t->focus_status |= hero_focus(pose.state);
+    }
     t->control.list_time_on_ground = g_ground_time;
     t->board->board_time = g_board_time;
     rt->board_setup = g_rode;
@@ -594,7 +682,7 @@ bool try_start_ride() {
         io.target = nullptr;
         return false;
     }
-    if (end_attack()) {
+    if (!ctx().rac2 && end_attack()) {
         io.hero_state = 0;
         start_seq = 0;
         start_speed = 1.0f;
@@ -633,6 +721,8 @@ bool try_start_ride() {
     g_ride.traced = jak::StateId::none;
     g_ride.start_seq = start_seq;
     g_ride.start_speed = start_speed;
+    // Going Commando: what he did as he got on (a Long Jump, a glide, a swing) ends at once.
+    if (ctx().rac2) hold_plain_state((pose.flags & OPENRAC_POSE_AIRBORNE) != 0);
     // Back on while the last ride's pose eases out: on from as far as it is.
     g_ride.pose_in = g_pose_out / kPoseOut;
     g_pose_out = 0.0f;
@@ -647,6 +737,16 @@ bool try_start_ride() {
 bool game_took_over() {
     openrac_pose pose{};
     if (!mod().hero_pose(pose)) return true;
+    // A scene or a load: the game moves him now.
+    if (mod().play_status().phase != OPENRAC_PLAY_PLAYING) {
+        trace("game phase " + std::to_string(mod().play_status().phase) + ": off the board");
+        return true;
+    }
+    // No health left (a hit from outside the board, a mod): the game's own death takes over.
+    if (pose.health <= 0) {
+        trace("no health: off the board");
+        return true;
+    }
     if (pose.state != interaction().hero_state) {
         trace("hero state " + std::to_string(pose.state) + " from the game: off the board");
         return true;
