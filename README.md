@@ -26,7 +26,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/readme/both-games.jpg" alt="Left: Ratchet grinds a rail in Kerwan on the orange board (Ratchet & Clank). Right: Ratchet rides the blue board in Endako (Going Commando)" width="860">
+  <img src="docs/readme/both-games.jpg" alt="Left: Ratchet grinds a rail in Kerwan on the orange board (Ratchet & Clank). Right: Ratchet grabs the blue board in a jump in Endako (Going Commando)" width="860">
 </p>
 
 ## What is it?
@@ -48,7 +48,7 @@ A mod that gives Ratchet Jak II's JET-Board. It works in both games:
 - **Nothing from the discs.** The board model, sounds and effects are made by this repo's tools.
 
 <p align="center">
-  <img src="docs/readme/ride.gif" alt="Ratchet does a flip and a spin on Pokitaru (Ratchet & Clank), then rides and jumps into crates in Endako (Going Commando)" width="100%">
+  <img src="docs/readme/ride.gif" alt="Ratchet does a flip and a spin on Pokitaru (Ratchet & Clank), then jumps and grabs the board in Endako (Going Commando)" width="100%">
 </p>
 
 ## Install
