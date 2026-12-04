@@ -11,8 +11,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/mateuszklysz/rac-board/releases/latest"><img src="https://img.shields.io/github/v/release/mateuszklysz/rac-board?label=download&color=e8731f" alt="Download"></a>
-  <a href="https://github.com/mateuszklysz/rac-board/actions/workflows/build.yml"><img src="https://github.com/mateuszklysz/rac-board/actions/workflows/build.yml/badge.svg" alt="Build"></a>
+  <a href="https://github.com/nickyyOO/RAC-Board/releases/latest"><img src="https://img.shields.io/github/v/release/nickyyOO/RAC-Board?label=download&color=e8731f" alt="Download"></a>
+  <a href="https://github.com/nickyyOO/RAC-Board/actions/workflows/build.yml"><img src="https://github.com/nickyyOO/RAC-Board/actions/workflows/build.yml/badge.svg" alt="Build"></a>
   <a href="https://github.com/OpenRAC/OpenRAC"><img src="https://img.shields.io/badge/needs-OpenRAC-e8a317" alt="Needs OpenRAC"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue" alt="MIT licence"></a>
 </p>
@@ -31,7 +31,12 @@
 
 ## What is it?
 
-A mod that gives Ratchet Jak II's JET-Board, in Ratchet & Clank and Going Commando.
+A mod that gives Ratchet Jak II's JET-Board. It works in both games:
+
+| Game | Discs | Board |
+|---|---|---|
+| Ratchet & Clank | PAL, NTSC-U | orange |
+| Going Commando | PAL, USA v1.01, USA v2.00 | blue |
 
 - **Jak II's real board logic.** The states, physics, tricks and collision are Jak II's code, ported line by line.
 - **Its quirks too.** Hovers, extended flips and the other speedrun glitches work as in Jak II.
@@ -40,7 +45,7 @@ A mod that gives Ratchet Jak II's JET-Board, in Ratchet & Clank and Going Comman
 - **Rides into things.** Crates break and enemies get hit when he rides into them. Enemies can hurt and kill him on the board.
 - **Combo records.** Your best combo on each planet is saved. Beat it and the game tells you.
 - **Ratchet's own style.** He rides in clips made for him, with Clank on his back.
-- **Nothing from the discs.** The board model, sounds and effects are made by this repo's tools. The board is orange in Ratchet & Clank and blue in Going Commando.
+- **Nothing from the discs.** The board model, sounds and effects are made by this repo's tools.
 
 <p align="center">
   <img src="docs/readme/ride.gif" alt="Ratchet does a flip and a spin on the board on Pokitaru" width="100%">
@@ -50,8 +55,8 @@ A mod that gives Ratchet Jak II's JET-Board, in Ratchet & Clank and Going Comman
 
 1. Get [OpenRAC](https://github.com/OpenRAC/OpenRAC) with mod interface 1.12 or newer (Going Commando needs one with its `rac2.player.update` hook).
 2. In the launcher, open the **Mods** tab.
-3. Paste `https://github.com/mateuszklysz/rac-board` and install.
-4. Play Ratchet & Clank (PAL or NTSC-U) or Going Commando (PAL, USA v1.01 or USA v2.00) and press **D-pad Up** to get on.
+3. Paste `https://github.com/nickyyOO/RAC-Board` and install.
+4. Play Ratchet & Clank (PAL or NTSC-U) or Going Commando (PAL, USA v1.01 or USA v2.00) and press **D-pad Up** to get on. In Ratchet & Clank the board comes once you own the game's Hoverboard (Skid gives it on Aridia).
 
 ## Controls
 
