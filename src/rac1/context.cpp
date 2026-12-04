@@ -78,6 +78,11 @@ openrac::gaddr hero_states(uint32_t offset) {
 
 openrac::gaddr gc_hero(uint32_t offset) { return mod().relocate(ctx().pal ? 0x00189EA0u : 0x00189E20u) + offset; }
 
+openrac::gaddr hero_field(uint32_t offset) {
+    if (ctx().rac2) return gc_hero(offset);
+    return mod().relocate(ctx().pal ? 0x0013F450u : 0x0013F350u) + offset;
+}
+
 int32_t wrench_item() { return ctx().rac2 ? 10 : 8; }
 
 bool board_unlocked() {
