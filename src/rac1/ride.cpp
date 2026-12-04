@@ -644,7 +644,7 @@ void keep_aim_and_history(bool on_ground) {
 
 bool try_start_ride() {
     openrac_pose pose{};
-    if (!playing() || !mod().hero_pose(pose)) return false;
+    if (!playing() || !board_unlocked() || !mod().hero_pose(pose)) return false;
     auto t = std::make_unique<jak::Target>();
     auto rt = std::make_unique<jak::BoardRuntime>();
     t->world = &g_world;

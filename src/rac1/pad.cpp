@@ -87,7 +87,9 @@ void on_pad(int port, uint8_t* report, int size) {
     // hiding, so the hero's state is read only then.
     if (toggle_held(g_pad.held)) {
         const bool dpad = settings().toggle == Toggle::up || settings().toggle == Toggle::down;
-        const bool take = dpad ? playing() && (riding() || !in_scripted_stand()) : riding();
+        // Before the board is unlocked the button stays the game's.
+        const bool take =
+            dpad ? playing() && (riding() || (board_unlocked() && !in_scripted_stand())) : riding();
         if (take) release(report, toggle_bits());
     }
     // While riding, L1, L2, R1 and R2 are the board's (tricks, grind, grabs), and Circle and Triangle

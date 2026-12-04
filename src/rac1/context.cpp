@@ -80,6 +80,14 @@ openrac::gaddr gc_hero(uint32_t offset) { return mod().relocate(ctx().pal ? 0x00
 
 int32_t wrench_item() { return ctx().rac2 ? 10 : 8; }
 
+bool board_unlocked() {
+    if (ctx().rac2) return true;
+    // The items the player owns, u8 by item id (PAL D_0013D5C8, NTSC-U D_0013D4C0); 30 is the Hoverboard.
+    constexpr uint32_t kHoverboard = 30;
+    const openrac::gaddr owned = mod().relocate(ctx().pal ? 0x0013D5C8u : 0x0013D4C0u);
+    return mod().memory().read<uint8_t>(owned + kHoverboard) != 0;
+}
+
 const char* board_mesh() { return ctx().rac2 ? "assets/board-rac2.glb" : "assets/board.glb"; }
 
 } // namespace rac1

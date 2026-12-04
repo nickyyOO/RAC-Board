@@ -73,5 +73,8 @@ openrac::gaddr gc_hero(uint32_t offset);
 int32_t wrench_item();
 // The board's model: orange in Ratchet & Clank, blue in Going Commando (tools/make_board.py).
 const char* board_mesh();
+// Ratchet & Clank: whether the player has the game's Hoverboard (Skid McMarx gives it on Aridia).
+// The board is offered only from then on. Going Commando: always.
+bool board_unlocked();
 
 } // namespace rac1
