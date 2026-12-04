@@ -72,8 +72,13 @@ the game's own request (the one its vehicles use, `src/rac1/world/hand.cpp`), se
 rides: the game's item code still runs during the ride (`hero_set_pose` runs it), so it swaps the
 item for the wrench with the hand's pieces hidden. A weapon or gadget picked in the pause menu, or
 given by a pickup, waits until he gets off. Circle and Triangle are kept from the game while he
-rides, so nothing is fired and the quick select stays shut. An attack under way as he gets on (a
-wrench swing, control mode 6) is ended there, as `hero_set_pose` ends a slam, since the game would
-play it on as a new swing after the ride.
+rides, so nothing is fired and the quick select stays shut.
+
+Whatever he was doing as he gets on (a jump, a Heli-Pack or Thruster move, a glide, a wrench swing)
+ends there. While he rides he is held in a plain state: standing when the board is on the ground,
+falling in the air. It is written the way the game's own state change writes it, so getting off
+goes on from a stand or a fall and never plays the rest of a jump. The Thruster long jump's
+after-image copies are removed too: only his own update moves and fades them, so they stood still
+in the air during a ride.
 
 On a moving platform the board moves and turns with the platform's moby.
